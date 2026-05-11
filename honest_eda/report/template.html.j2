@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honest EDA Report — {{ result.target }}</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2e3347;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --accent: #6c8ebf;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --red: #f87171;
+    --orange: #fb923c;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+  header h1 { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em; }
+  header h1 span { color: var(--accent); }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+  }
+  .card-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
+  .card-value { font-size: 1.9rem; font-weight: 700; }
+  .card-value.green { color: var(--green); }
+  .card-value.yellow { color: var(--yellow); }
+  .card-value.red { color: var(--red); }
+  .card-value.muted { color: var(--muted); }
+  section { margin-bottom: 2.5rem; }
+  section h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  section h2.warn { color: var(--orange); }
+  section h2.danger { color: var(--red); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  thead th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr:hover { background: var(--surface); }
+  tbody td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: #252836;
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+  }
+  .z-bad { color: var(--red); font-weight: 600; }
+  .z-ok { color: var(--green); }
+  ul.bullet-list { list-style: none; padding: 0; }
+  ul.bullet-list li {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  ul.bullet-list li::before { content: "•  "; color: var(--accent); }
+  .note { color: var(--muted); font-size: 0.82rem; margin-left: 0.5rem; }
+  .warning-box {
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    color: var(--red);
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 0.5rem 0;
+    user-select: none;
+  }
+  details summary:hover { color: var(--text); }
+  .noise-count {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+  .empty-state { color: var(--muted); font-size: 0.9rem; padding: 0.75rem 0; }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Honest EDA Report — <span>{{ result.target }}</span></h1>
+    <div class="meta">Generated at {{ generated_at }} UTC &nbsp;·&nbsp; Target: <code>{{ result.target }}</code></div>
+  </header>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Columns</div>
+      <div class="card-value">{{ result.n_columns }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Relations tested</div>
+      <div class="card-value">{{ result.n_relations }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Strong signal</div>
+      <div class="card-value green">{{ result.strong | length }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Weak signal</div>
+      <div class="card-value yellow">{{ result.weak | length }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Noise</div>
+      <div class="card-value muted">{{ result.noise_count }}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Leakage suspects</div>
+      <div class="card-value {% if result.leakage_suspects | length > 0 %}red{% else %}muted{% endif %}">
+        {{ result.leakage_suspects | length }}
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Real Signal (STRONG)</h2>
+    {% if result.strong %}
+    <table>
+      <thead>
+        <tr>
+          <th>Features</th>
+          <th>Formula</th>
+          <th>ΔBIC const</th>
+          <th>ΔBIC linear</th>
+          <th>z vs shuffled</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in result.strong %}
+        <tr>
+          <td>{{ r.features | join(", ") }}</td>
+          <td><code>{{ r.formula }}</code></td>
+          <td>{{ "%.2f" | format(r.delta_bic_const) }}</td>
+          <td>{{ "%.2f" | format(r.delta_bic_linear) }}</td>
+          <td class="{% if r.z_vs_shuffled < leakage_threshold %}z-bad{% else %}z-ok{% endif %}">
+            {{ "%.2f" | format(r.z_vs_shuffled) }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No strong relations found.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Weak Signal</h2>
+    {% if result.weak %}
+    <table>
+      <thead>
+        <tr>
+          <th>Features</th>
+          <th>Formula</th>
+          <th>ΔBIC const</th>
+          <th>ΔBIC linear</th>
+          <th>z vs shuffled</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in result.weak %}
+        <tr>
+          <td>{{ r.features | join(", ") }}</td>
+          <td><code>{{ r.formula }}</code></td>
+          <td>{{ "%.2f" | format(r.delta_bic_const) }}</td>
+          <td>{{ "%.2f" | format(r.delta_bic_linear) }}</td>
+          <td>{{ "%.2f" | format(r.z_vs_shuffled) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No weak relations found.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Linear-Only Features</h2>
+    {% if result.linear_only %}
+    <ul class="bullet-list">
+      {% for feat in result.linear_only %}
+      <li>{{ feat }} <span class="note">linear model suffices</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">None.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2 class="{% if result.leakage_suspects | length > 0 %}danger{% endif %}">
+      Leakage Suspects
+    </h2>
+    {% if result.leakage_suspects %}
+    <div class="warning-box">
+      Warning: the following features have z-scores below {{ leakage_threshold }} vs a shuffled baseline.
+      This is abnormally low and suggests the feature may directly encode the target.
+      Review your feature engineering pipeline before trusting these results.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Features</th>
+          <th>Formula</th>
+          <th>ΔBIC const</th>
+          <th>ΔBIC linear</th>
+          <th>z vs shuffled</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in result.leakage_suspects %}
+        <tr>
+          <td>{{ r.features | join(", ") }}</td>
+          <td><code>{{ r.formula }}</code></td>
+          <td>{{ "%.2f" | format(r.delta_bic_const) }}</td>
+          <td>{{ "%.2f" | format(r.delta_bic_linear) }}</td>
+          <td class="z-bad">{{ "%.2f" | format(r.z_vs_shuffled) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No leakage suspects detected.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Rejected as Noise</h2>
+    {% if hide_noise %}
+    <details>
+      <summary>Hidden (hide_noise=True) — click to expand</summary>
+      <div class="noise-count">{{ result.noise_count }} relation(s) rejected as noise.</div>
+    </details>
+    {% else %}
+    <div class="noise-count">{{ result.noise_count }} relation(s) rejected as noise.</div>
+    {% endif %}
+  </section>
+
+  <footer>
+    Generated by honest-eda v0.1.0 — powered by nullbic
+  </footer>
+
+</div>
+</body>
+</html>

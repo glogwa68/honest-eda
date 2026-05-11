@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honest-eda"
+version = "0.1.0"
+description = "EDA that admits when there's no signal — wraps nullbic ΔBIC falsification"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "honest-eda contributors" }]
+keywords = ["eda", "exploratory-data-analysis", "symbolic-regression", "nullbic", "falsification", "data-leakage"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "nullbic",
+    "pandas>=2.0",
+    "jinja2>=3.0",
+    "plotly>=5.0",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov"]
+
+[project.urls]
+Homepage = "https://github.com/glogwa68/honest-eda"
+Issues = "https://github.com/glogwa68/honest-eda/issues"
+Related = "https://github.com/glogwa68/nullbic"
+
+[project.scripts]
+honest-eda = "honest_eda.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["honest_eda*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
